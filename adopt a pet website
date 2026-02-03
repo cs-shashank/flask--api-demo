@@ -1,0 +1,63 @@
+# 1. Import Flask
+from flask import Flask
+
+# 11. Import pets dictionary
+from helper import pets
+
+# 2. Create Flask app
+app = Flask(__name__)
+
+
+# 3 & 4. Index route
+@app.route('/')
+def index():
+    return '''
+    <h1>Adopt a Pet!</h1>
+    <p>Browse through the links below to find your new furry friend:</p>
+    <ul>
+        <li><a href="/animals/dogs">Dogs</a></li>
+        <li><a href="/animals/cats">Cats</a></li>
+        <li><a href="/animals/rabbits">Rabbits</a></li>
+    </ul>
+    '''
+
+
+# 7, 8, 9. Animals route
+@app.route('/animals/<pet_type>')
+def animals(pet_type):
+    html = f'<h1>List of {pet_type.capitalize()}</h1>'
+    html += '<ul>'
+
+    # 12 & 16. Loop through pets and create links
+    for index, pet in enumerate(pets[pet_type]):
+        html += f'''
+        <li>
+            <a href="/animals/{pet_type}/{index}">
+                {pet["name"]}
+            </a>
+        </li>
+        '''
+
+    html += '</ul>'
+    return html
+
+
+# 13. Pet route with integer converter
+@app.route('/animals/<pet_type>/<int:pet_id>')
+def pet(pet_type, pet_id):
+
+    # 14. Get individual pet data
+    pet = pets[pet_type][pet_id]
+
+    # 15 & 17. Profile page content
+    return f'''
+    <h1>{pet["name"]}</h1>
+    <img src="{pet["url"]}" alt="{pet["name"]}" width="300">
+    <p>{pet["description"]}</p>
+    <ul>
+        <li><strong>Breed:</strong> {pet["breed"]}</li>
+        <li><strong>Age:</strong> {pet["age"]}</li>
+    </ul>
+    '''
+
+
